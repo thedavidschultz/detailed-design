@@ -1,0 +1,643 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1iqe5qx" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.18.0">
+  <bpmn:extensionElements />
+  <bpmn:process id="erp_order_import" name="ERPOrder Import" isExecutable="true">
+    <bpmn:startEvent id="START_MSG" name="START_MSG">
+      <bpmn:outgoing>Flow_0cl2f3j</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0iioxo9" messageRef="Message_083bf0h" />
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0cl2f3j" sourceRef="START_MSG" targetRef="validate" />
+    <bpmn:sequenceFlow id="Flow_02qfe44" sourceRef="validate" targetRef="Gateway_1nwxbm7" />
+    <bpmn:exclusiveGateway id="Gateway_0c255ab">
+      <bpmn:incoming>Flow_084x6vp</bpmn:incoming>
+      <bpmn:outgoing>Flow_0886tv6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_065b08c</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_084x6vp" sourceRef="missingMaterialsCheck" targetRef="Gateway_0c255ab" />
+    <bpmn:sequenceFlow id="Flow_0886tv6" name="error" sourceRef="Gateway_0c255ab" targetRef="errorMaterials">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= $exists($.missingMaterialsCheck.error)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="validate" name="Validate Payload" zeebe:modelerTemplate="libre.bpmn.json-schema-node" zeebe:modelerTemplateVersion="2">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="json-schema" />
+        <zeebe:ioMapping>
+          <zeebe:input source="{   &#34;$schema&#34;: &#34;http://json-schema.org/draft-07/schema#&#34;,   &#34;title&#34;: &#34;Generated schema for Root&#34;,   &#34;type&#34;: &#34;object&#34;,   &#34;properties&#34;: {     &#34;id&#34;: {       &#34;type&#34;: &#34;number&#34;     },     &#34;name&#34;: {       &#34;type&#34;: &#34;string&#34;,       &#34;minLength&#34;: 1     },     &#34;description&#34;: {       &#34;type&#34;: &#34;string&#34;,       &#34;minLength&#34;: 1     },     &#34;scheduledStartDate&#34;: {       &#34;type&#34;: &#34;number&#34;,       &#34;minLength&#34;: 1     },     &#34;scheduledEndDate&#34;: {       &#34;type&#34;: &#34;number&#34;,       &#34;minLength&#34;: 1     },     &#34;state&#34;: {       &#34;enum&#34;: [         &#34;Forecast&#34;,         &#34;Released&#34;,         &#34;Waiting&#34;,         &#34;Cancelled&#34;,         &#34;Ready&#34;,         &#34;Running&#34;,         &#34;Completed&#34;,         &#34;Held&#34;,         &#34;Suspended&#34;,         &#34;Closed&#34;,         &#34;Aborted&#34;       ]     },     &#34;request&#34;: {       &#34;type&#34;: &#34;object&#34;,       &#34;properties&#34;: {         &#34;id&#34;: {           &#34;type&#34;: &#34;number&#34;         },         &#34;scheduleId&#34;: {           &#34;type&#34;: &#34;number&#34;         },         &#34;name&#34;: {           &#34;type&#34;: &#34;string&#34;,           &#34;minLength&#34;: 1         },         &#34;scheduledStartDate&#34;: {           &#34;type&#34;: &#34;number&#34;,           &#34;minLength&#34;: 1         },         &#34;scheduledEndDate&#34;: {           &#34;type&#34;: &#34;number&#34;,           &#34;minLength&#34;: 1         },         &#34;productCode&#34;: {           &#34;type&#34;: &#34;string&#34;,           &#34;minLength&#34;: 1         },         &#34;scheduleQuantity&#34;: {           &#34;type&#34;: &#34;number&#34;,           &#34;minimum&#34;: 0,           &#34;minLength&#34;: 1         },         &#34;scheduleUoM&#34;: {           &#34;type&#34;: &#34;string&#34;,           &#34;minLength&#34;: 1         },         &#34;bom&#34;: {           &#34;type&#34;: &#34;array&#34;,           &#34;minItems&#34;: 0,           &#34;items&#34;: {             &#34;type&#34;: &#34;object&#34;,             &#34;properties&#34;: {               &#34;id&#34;: {                 &#34;type&#34;: &#34;number&#34;               },               &#34;productCode&#34;: {                 &#34;type&#34;: &#34;string&#34;               },               &#34;ingredientId&#34;: {                 &#34;type&#34;: &#34;string&#34;,                 &#34;minLength&#34;: 1               },               &#34;ingredientQuantity&#34;: {                 &#34;type&#34;: &#34;number&#34;,                 &#34;minLength&#34;: 1               },               &#34;ingredientUoM&#34;: {                 &#34;type&#34;: &#34;string&#34;,                 &#34;minLength&#34;: 1               }             },             &#34;required&#34;: [               &#34;ingredientId&#34;,               &#34;ingredientQuantity&#34;,               &#34;ingredientUoM&#34;             ]           }         }       },       &#34;required&#34;: [         &#34;name&#34;,         &#34;scheduledStartDate&#34;,         &#34;scheduledEndDate&#34;,         &#34;productCode&#34;,         &#34;scheduleQuantity&#34;,         &#34;scheduleUoM&#34;       ]     }   },   &#34;required&#34;: [     &#34;name&#34;,     &#34;description&#34;,     &#34;scheduledStartDate&#34;,     &#34;scheduledEndDate&#34;,     &#34;request&#34;   ] }" target="schema" />
+          <zeebe:output source="= valid" target="valid" />
+          <zeebe:output source="= validationError" target="error" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0cl2f3j</bpmn:incoming>
+      <bpmn:outgoing>Flow_02qfe44</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="missingMaterialsCheck" name="Check MaterialDefinitions exist" zeebe:modelerTemplate="libre.bpmn.jsonata-transform" zeebe:modelerTemplateVersion="2">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="jsonata" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#10;(&#10;    $payloadMaterials := $append($.request.bom.ingredientId ~&#62; $distinct, $.request.productCode);&#10;    $queryMaterials := $.queryMaterialDefinitionVersions.queryMaterialDefinitionVersion.id;&#10;&#10;    $missingMaterials := $map($payloadMaterials, function($v){&#10;        $v in $queryMaterials ? &#34;&#34; : $v&#10;    })[$];&#10;&#10;    $count($missingMaterials) &#62; 0 ? {&#10;        &#34;error&#34;: &#34;Missing Materials with id(s): &#34; &#38; $join($missingMaterials, &#34;, &#34;)&#10;    } : true&#10;&#10;)" target="input" />
+          <zeebe:input source="$" target="transform" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:output source="= response" target="missingMaterialsCheck" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0gdq9up</bpmn:incoming>
+      <bpmn:outgoing>Flow_084x6vp</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="errorMaterials" name="Post Error to Event" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddEvent($input: [AddEventInput!]!) {&#10;  addEvent(input: $input) {&#10;    event {&#10;      iid&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;input&#34;: [&#10;    {&#10;      &#34;category&#34;: &#34;error&#34;,&#10;      &#34;messageText&#34;: &#34;Missing Materials&#34;,&#10;      &#34;value&#34;: $.missingMaterialsCheck.error,&#10;      &#34;attribute&#34;: &#34;BPMN: erp_order_import&#34;,&#10;      &#34;recordedDateTime&#34;: $now()&#10;    }&#10;  ]&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="10000" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="customResponse" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0886tv6</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b2jtff</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="END_VALIDATION_ERROR" name="END_VALIDATION_ERROR">
+      <bpmn:incoming>Flow_05bucos</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0gdq9up" sourceRef="queryMaterialDefinitionVersions" targetRef="missingMaterialsCheck" />
+    <bpmn:serviceTask id="addmaterialRequirements" name="Add Material Requirements" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddMaterialRequirement($input: [AddMaterialRequirementInput!]!, $upsert: Boolean) {&#10;  addMaterialRequirement(input: $input, upsert: $upsert) {&#10;    materialRequirement {&#10;      id&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;upsert&#34;: true,&#10;  &#34;input&#34;: $.data_mapping.operationsRequests.segmentRequirements.materialRequirements&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="addmaterialRequirements" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1fnwqox</bpmn:incoming>
+      <bpmn:outgoing>Flow_0549ka3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="queryMaterialDefinitionVersions" name="Query MaterialDefinitionVersions" zeebe:modelerTemplate="libre.bpmn.graphql-query" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-query" />
+        <zeebe:ioMapping>
+          <zeebe:input source="query QueryMaterialDefinitionVersion($filter: MaterialDefinitionVersionFilter) {&#10;  queryMaterialDefinitionVersion(filter: $filter) {&#10;    id&#10;    version&#10;  }&#10;}" target="query" />
+          <zeebe:input source="= &#10;{&#10;  &#34;filter&#34;: {&#10;    &#34;versionStatus&#34;: {&#10;      &#34;eq&#34;: &#34;ACTIVE&#34;&#10;    },&#10;    &#34;id&#34;: {&#10;      &#34;in&#34;: $append($.request.bom.ingredientId ~&#62; $distinct, $.request.productCode)&#10;    }&#10;  }&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="10000" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="queryMaterialDefinitionVersions" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1ho6zbe</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gdq9up</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_1nwxbm7">
+      <bpmn:incoming>Flow_02qfe44</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ho6zbe</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0h0qtf7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1ho6zbe" name="ok" sourceRef="Gateway_1nwxbm7" targetRef="queryMaterialDefinitionVersions">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= $.valid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0h0qtf7" name="error" sourceRef="Gateway_1nwxbm7" targetRef="errorInput" />
+    <bpmn:sequenceFlow id="Flow_05bucos" sourceRef="errorInput" targetRef="END_VALIDATION_ERROR" />
+    <bpmn:serviceTask id="errorInput" name="Post error to Event" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddEvent($input: [AddEventInput!]!) {&#10;  addEvent(input: $input) {&#10;    event {&#10;      iid&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;input&#34;: [&#10;    {&#10;      &#34;category&#34;: &#34;error&#34;,&#10;      &#34;messageText&#34;: &#34;Payload Validation Error&#34;,&#10;      &#34;value&#34;: $.error,&#10;      &#34;attribute&#34;: &#34;BPMN: erp_order_import&#34;,&#10;      &#34;recordedDateTime&#34;: $now()&#10;    }&#10;  ]&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="10000" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="customResponse" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0h0qtf7</bpmn:incoming>
+      <bpmn:outgoing>Flow_05bucos</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="data_mapping" name="Transform data to ISA95" zeebe:modelerTemplate="libre.bpmn.jsonata-transform" zeebe:modelerTemplateVersion="2">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="jsonata" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#10;(&#10;    $materialVersion := $.queryMaterialDefinitionVersions.queryMaterialDefinitionVersion;&#10;&#10;    {&#10;        &#34;id&#34;: $.name,&#10;        &#34;description&#34;: $.description,&#10;        &#34;scheduledStartDate&#34;: $.scheduledStartDate.$fromMillis(),&#10;        &#34;scheduledEndDate&#34;: $.scheduledEndDate.$fromMillis(),&#10;        &#34;operationsType&#34;: &#34;PRODUCTION&#34;,&#10;        &#34;operationsRequests&#34;: [&#10;            {&#10;                &#34;id&#34;: $.name &#38; &#34;.&#34; &#38; $.request.name,&#10;                &#34;description&#34;: $.description,&#10;                &#34;scheduledStartDate&#34;: $.request.scheduledStartDate.$fromMillis(),&#10;                &#34;scheduledEndDate&#34;: $.request.scheduledEndDate.$fromMillis(),&#10;                &#34;operationsType&#34;: &#34;PRODUCTION&#34;,&#10;                &#34;requestState&#34;: &#34;RELEASED&#34;,&#10;                &#34;segmentRequirements&#34;: [&#10;                    {&#10;                        &#34;id&#34;: $.name &#38; &#34;.&#34; &#38; $.request.name,&#10;                        &#34;operationsType&#34;: &#34;PRODUCTION&#34;,&#10;                        &#34;segmentState&#34;: &#34;RELEASED&#34;,&#10;                        &#34;materialRequirements&#34;: [&#10;                            (&#10;                                $version := $map($materialVersion, function($v){$v.id = request.productCode ? $v.version })[$];&#10;&#10;                                {&#10;                                    &#34;id&#34;: &#34;SR&#34; &#38; &#34;.&#34; &#38; $.name &#38; &#34;.&#34; &#38; $.request.name &#38; &#34;.Produced&#34; &#38; &#34;.&#34; &#38; $.request.productCode &#38; &#34;.&#34; &#38; $version,&#10;                                    &#34;materialUse&#34;: &#34;Produced&#34;,&#10;                                    &#34;quantity&#34;: $.request.scheduleQuantity,&#10;                                    &#34;quantityUoM&#34;: {&#10;                                        &#34;id&#34;: $.request.scheduleUoM&#10;                                    },&#10;                                    &#34;materialDefinitionVersion&#34;: {&#10;                                        &#34;id&#34;: $.request.productCode,&#10;                                        &#34;version&#34;: $version&#10;                                    } &#10;                                }&#10;                            ),&#10;                            $map($.request.bom, function($v){&#10;                                (&#10;                                    $version := $materialVersion[id = $v.ingredientId].version;&#10;                                    {&#10;                                        &#34;id&#34;: &#34;SR&#34; &#38; &#34;.&#34; &#38; $.name &#38; &#34;.&#34; &#38; $.request.name &#38; &#34;.Consumed&#34; &#38; &#34;.&#34; &#38; $v.ingredientId &#38; &#34;.&#34; &#38; $version ,&#10;                                        &#34;materialUse&#34;: &#34;Consumed&#34;,&#10;                                        &#34;quantity&#34;: $v.ingredientQuantity,&#10;                                        &#34;quantityUoM&#34;: {&#10;                                            &#34;id&#34;: $v.ingredientUoM&#10;                                        },&#10;                                        &#34;materialDefinitionVersion&#34;: {&#10;                                            &#34;id&#34;: $v.ingredientId,&#10;                                            &#34;version&#34;: $version  &#10;                                        }&#10;                                    }&#10;                                )&#10;                            })&#10;                        ]&#10;                    }&#10;                ]&#10;            }&#10;        ]&#10;    }&#10;)" target="input" />
+          <zeebe:input source="$" target="transform" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:output source="= response" target="data_mapping" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_065b08c</bpmn:incoming>
+      <bpmn:outgoing>Flow_148qvd4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_148qvd4" sourceRef="data_mapping" targetRef="queryOperations" />
+    <bpmn:sequenceFlow id="Flow_0549ka3" sourceRef="addmaterialRequirements" targetRef="Gateway_08zo6tm" />
+    <bpmn:sequenceFlow id="Flow_1j9xcvt" sourceRef="upsertSegmentRequirements" targetRef="upsertOperationsRequests" />
+    <bpmn:sequenceFlow id="Flow_0iws6mw" sourceRef="upsertOperationsRequests" targetRef="upsertOperationsSchedule" />
+    <bpmn:serviceTask id="upsertSegmentRequirements" name="Upsert SegmentRequirements" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddSegmentRequirement($upsert: Boolean, $input: [AddSegmentRequirementInput!]!) {&#10;  addSegmentRequirement(upsert: $upsert, input: $input) {&#10;    segmentRequirement {&#10;      id&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;upsert&#34;: true,&#10;  &#34;input&#34;: $.data_mapping.operationsRequests.segmentRequirements ~&#62;&#10;  |$.materialRequirements|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]| ~&#62;&#10;  |$.processSegment|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]|&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="upsertSegmentRequirements" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0dxpg0g</bpmn:incoming>
+      <bpmn:outgoing>Flow_1j9xcvt</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="upsertOperationsRequests" name="Upsert Operations Requests" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddOperationsRequest($upsert: Boolean, $input: [AddOperationsRequestInput!]!) {&#10;  addOperationsRequest(upsert: $upsert, input: $input) {&#10;    operationsRequest {&#10;      id&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;upsert&#34;: true,&#10;  &#34;input&#34;: $.data_mapping.operationsRequests ~&#62;&#10;  |$.segmentRequirements|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]|&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="upsertOperationsRequests" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1j9xcvt</bpmn:incoming>
+      <bpmn:outgoing>Flow_0iws6mw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="upsertOperationsSchedule" name="Upsert Operations Schedule" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation OperationsSchedule($input: [AddOperationsScheduleInput!]!, $upsert: Boolean) {&#10;  addOperationsSchedule(input: $input, upsert: $upsert) {&#10;    operationsSchedule {&#10;      id&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;upsert&#34;: true,&#10;  &#34;input&#34;: $.data_mapping ~&#62;&#10;  |$.operationsRequests|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]|&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="upsertOperationsSchedule" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0iws6mw</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yd0fin</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Event_1yxqw6e" attachedToRef="addmaterialRequirements">
+      <bpmn:outgoing>Flow_1hxtzj7</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0vvr33n" errorRef="Error_1w8apqj" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_1fsmmsq" attachedToRef="upsertSegmentRequirements">
+      <bpmn:outgoing>Flow_0gv1pas</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0u7kvef" errorRef="Error_1w8apqj" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_0vgmzgv" attachedToRef="upsertOperationsRequests">
+      <bpmn:outgoing>Flow_198q8e5</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0og9tz7" errorRef="Error_1w8apqj" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_0d65c6w" attachedToRef="upsertOperationsSchedule">
+      <bpmn:outgoing>Flow_05bxn4d</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_119sac3" errorRef="Error_1w8apqj" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="END_MUTATION_ERROR" name="END_MUTATION_ERROR">
+      <bpmn:incoming>Flow_0fk48wb</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0fk48wb" sourceRef="errorMutations" targetRef="END_MUTATION_ERROR" />
+    <bpmn:endEvent id="END_SUCCESS" name="END_SUCCESS">
+      <bpmn:incoming>Flow_1yd0fin</bpmn:incoming>
+      <bpmn:incoming>Flow_1k1n301</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1yd0fin" sourceRef="upsertOperationsSchedule" targetRef="END_SUCCESS" />
+    <bpmn:serviceTask id="errorMutations" name="Post Error To Event" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation AddEvent($input: [AddEventInput!]!) {&#10;  addEvent(input: $input) {&#10;    event {&#10;      iid&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;input&#34;: [&#10;    {&#10;      &#34;category&#34;: &#34;error&#34;,&#10;      &#34;messageText&#34;: &#34;Mutation Error, check trace for details&#34;,&#10;      &#34;value&#34;: &#34;traceID: &#34; &#38; $.__trace_id,&#10;      &#34;attribute&#34;: &#34;BPMN: erp_order_import&#34;,&#10;      &#34;recordedDateTime&#34;: $now()&#10;    }&#10;  ]&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="customResponse" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05bxn4d</bpmn:incoming>
+      <bpmn:incoming>Flow_198q8e5</bpmn:incoming>
+      <bpmn:incoming>Flow_0gv1pas</bpmn:incoming>
+      <bpmn:incoming>Flow_1hxtzj7</bpmn:incoming>
+      <bpmn:outgoing>Flow_0fk48wb</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="END_MATERIAL_ERROR" name="END_MATERIAL_ERROR">
+      <bpmn:incoming>Flow_1b2jtff</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1b2jtff" sourceRef="errorMaterials" targetRef="END_MATERIAL_ERROR" />
+    <bpmn:sequenceFlow id="Flow_05bxn4d" sourceRef="Event_0d65c6w" targetRef="errorMutations" />
+    <bpmn:sequenceFlow id="Flow_198q8e5" sourceRef="Event_0vgmzgv" targetRef="errorMutations" />
+    <bpmn:sequenceFlow id="Flow_0gv1pas" sourceRef="Event_1fsmmsq" targetRef="errorMutations" />
+    <bpmn:sequenceFlow id="Flow_1hxtzj7" sourceRef="Event_1yxqw6e" targetRef="errorMutations" />
+    <bpmn:exclusiveGateway id="Gateway_08zo6tm">
+      <bpmn:incoming>Flow_0549ka3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0dxpg0g</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0p47m59</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0dxpg0g" name="true" sourceRef="Gateway_08zo6tm" targetRef="upsertSegmentRequirements">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= $.operationsExist</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0p47m59" name="false" sourceRef="Gateway_08zo6tm" targetRef="addOperationsSchReqSegReq" />
+    <bpmn:sequenceFlow id="Flow_1k1n301" sourceRef="addOperationsSchReqSegReq" targetRef="END_SUCCESS" />
+    <bpmn:serviceTask id="addOperationsSchReqSegReq" name="Add Operations Schedule, Request and SegmentRequirement" zeebe:modelerTemplate="libre.bpmn.graphql-mutation" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-mutation" />
+        <zeebe:ioMapping>
+          <zeebe:input source="mutation OperationsSchedule($input: [AddOperationsScheduleInput!]!, $upsert: Boolean) {&#10;  addOperationsSchedule(input: $input, upsert: $upsert) {&#10;    operationsSchedule {&#10;      id&#10;    }&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;upsert&#34;: true,&#10;  &#34;input&#34;: [$.data_mapping ~&#62;&#10;  |$.operationsRequests.segmentRequirements.materialRequirements|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]| ~&#62;&#10;  |$.operationsRequests.segmentRequirements.processSegment|{},[$keys($sift($, function($v, $k){$k != &#34;id&#34;}))]| ]&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="addOperationsSchReqSegReq" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0p47m59</bpmn:incoming>
+      <bpmn:outgoing>Flow_1k1n301</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_06zrahp" sourceRef="queryOperations" targetRef="operationsExist" />
+    <bpmn:serviceTask id="queryOperations" name="Query Operations Schedule, Request, SegmentRequirement" zeebe:modelerTemplate="libre.bpmn.graphql-query" zeebe:modelerTemplateVersion="2" zeebe:modelerTemplateIcon="data:image/svg+xml;utf8,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; xmlns:xlink=&#39;http://www.w3.org/1999/xlink&#39; version=&#39;1.1&#39; id=&#39;GraphQL_Logo&#39; x=&#39;0px&#39; y=&#39;0px&#39; viewBox=&#39;0 0 400 400&#39; enable-background=&#39;new 0 0 400 400&#39; xml:space=&#39;preserve&#39;%3E%3Cg%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122&#39; y=&#39;-0.4&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 163.3196 363.3136)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;320.3&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;39.8&#39; y=&#39;272.2&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;37.9&#39; y=&#39;312.2&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 83.0693 663.3409)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;177.1&#39; y=&#39;71.1&#39; transform=&#39;matrix(-0.866 -0.5 0.5 -0.866 463.3409 283.0693)&#39; fill=&#39;%23E535AB&#39; width=&#39;185&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;122.1&#39; y=&#39;-13&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7903 232.1221)&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;109.6&#39; y=&#39;151.6&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 266.0828 473.3766)&#39; fill=&#39;%23E535AB&#39; width=&#39;320.3&#39; height=&#39;16.6&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;52.5&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;330.9&#39; y=&#39;107.5&#39; fill=&#39;%23E535AB&#39; width=&#39;16.6&#39; height=&#39;185&#39;/%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Crect x=&#39;262.4&#39; y=&#39;240.1&#39; transform=&#39;matrix(-0.5 -0.866 0.866 -0.5 126.7953 714.2875)&#39; fill=&#39;%23E535AB&#39; width=&#39;14.5&#39; height=&#39;160.9&#39;/%3E%3C/g%3E%3C/g%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M369.5,297.9c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C373.5,259.9,379.2,281.2,369.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M90.9,137c-9.6,16.7-31,22.4-47.7,12.8c-16.7-9.6-22.4-31-12.8-47.7c9.6-16.7,31-22.4,47.7-12.8 C94.8,99,100.5,120.3,90.9,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M30.5,297.9c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C61.4,320.3,40.1,314.6,30.5,297.9&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M309.1,137c-9.6-16.7-3.9-38,12.8-47.7c16.7-9.6,38-3.9,47.7,12.8c9.6,16.7,3.9,38-12.8,47.7 C340.1,159.4,318.7,153.7,309.1,137&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,395.8c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,380.1,219.3,395.8,200,395.8&#39;/%3E%3Cpath fill=&#39;%23E535AB&#39; d=&#39;M200,74c-19.3,0-34.9-15.6-34.9-34.9c0-19.3,15.6-34.9,34.9-34.9c19.3,0,34.9,15.6,34.9,34.9 C234.9,58.4,219.3,74,200,74&#39;/%3E%3C/g%3E%3C/svg%3E">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="graphql-query" />
+        <zeebe:ioMapping>
+          <zeebe:input source="query QueryOperationsSchedule($filter: OperationsScheduleFilter, $querySegmentRequirementFilter2: SegmentRequirementFilter, $queryOperationsRequestFilter2: OperationsRequestFilter) {&#10;  queryOperationsSchedule(filter: $filter) {&#10;    id&#10;  }&#10;  queryOperationsRequest(filter: $queryOperationsRequestFilter2) {&#10;    id&#10;  }&#10;  querySegmentRequirement(filter: $querySegmentRequirementFilter2) {&#10;    id&#10;  }&#10;}" target="query" />
+          <zeebe:input source="=&#10;{&#10;  &#34;filter&#34;: {&#10;    &#34;id&#34;: {&#10;      &#34;eq&#34;: $.data_mapping.id&#10;    }&#10;  },&#10;  &#34;querySegmentRequirementFilter2&#34;: {&#10;    &#34;id&#34;: {&#10;      &#34;eq&#34;: $.data_mapping.operationsRequests.segmentRequirements.id&#10;    }&#10;  },&#10;  &#34;queryOperationsRequestFilter2&#34;: {&#10;    &#34;id&#34;: {&#10;      &#34;eq&#34;: $.data_mapping.operationsRequests.id&#10;    }&#10;  }&#10;}" target="variables" />
+          <zeebe:input source="20000" target="timeout" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:input source="*" target="responseTransformExpression" />
+          <zeebe:output source="= response" target="queryOperations" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_148qvd4</bpmn:incoming>
+      <bpmn:outgoing>Flow_06zrahp</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="operationsExist" name="Check Operations Exist" zeebe:modelerTemplate="libre.bpmn.jsonata-transform" zeebe:modelerTemplateVersion="2">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="jsonata" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#10;(&#10;    $sch := $.queryOperations.queryOperationsSchedule;&#10;    $req := $.queryOperations.queryOperationsRequest;&#10;    $seg := $.queryOperations.querySegmentRequirement;&#10;&#10;    $sch = [] ? false : $req = [] and $seg = [] ? false : true&#10;)" target="input" />
+          <zeebe:input source="$" target="transform" />
+          <zeebe:input source="0" target="maxPayloadSize" />
+          <zeebe:output source="= response" target="operationsExist" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_06zrahp</bpmn:incoming>
+      <bpmn:outgoing>Flow_1fnwqox</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1fnwqox" sourceRef="operationsExist" targetRef="addmaterialRequirements" />
+    <bpmn:sequenceFlow id="Flow_065b08c" sourceRef="Gateway_0c255ab" targetRef="data_mapping" />
+    <bpmn:textAnnotation id="TextAnnotation_1nycf50">
+      <bpmn:text>Message Start watches for new payloads sent to the set topic within.
+
+When a new message is received in this topic the BPMN will trigger and process the payload.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0e87ckg" sourceRef="START_MSG" targetRef="TextAnnotation_1nycf50" />
+    <bpmn:textAnnotation id="TextAnnotation_1fh7e0h">
+      <bpmn:text>The incoming payload is validated against a JSON schema, if it passes the checks the BPMN continues, else an error is posted in BaaS.
+
+These errors can be viewed in the GraphQL API, or a dashboard within Grafana or another monitoring service</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0ngegoa" sourceRef="validate" targetRef="TextAnnotation_1fh7e0h" />
+    <bpmn:association id="Association_1o27e77" sourceRef="TextAnnotation_1fh7e0h" targetRef="Gateway_1nwxbm7" />
+    <bpmn:association id="Association_1yxqbik" sourceRef="TextAnnotation_1fh7e0h" targetRef="errorInput" />
+    <bpmn:textAnnotation id="TextAnnotation_0xtkpaw">
+      <bpmn:text>Queries the Material Definitions from the incoming payload, and checks that all exist.
+
+If one or more is missing, a error is posted to BaaS.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1hw7dqo" sourceRef="queryMaterialDefinitionVersions" targetRef="TextAnnotation_0xtkpaw" />
+    <bpmn:association id="Association_0l7rdv1" sourceRef="TextAnnotation_0xtkpaw" targetRef="missingMaterialsCheck" />
+    <bpmn:association id="Association_1gkh4bc" sourceRef="TextAnnotation_0xtkpaw" targetRef="Gateway_0c255ab" />
+    <bpmn:association id="Association_1nb2heu" sourceRef="TextAnnotation_0xtkpaw" targetRef="errorMaterials" />
+    <bpmn:textAnnotation id="TextAnnotation_15nqsqs">
+      <bpmn:text>Payload data is transformed to ISA-95 using JSONata, ready to be posted to BaaS.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1o0la6b" sourceRef="data_mapping" targetRef="TextAnnotation_15nqsqs" />
+    <bpmn:textAnnotation id="TextAnnotation_111fl38">
+      <bpmn:text>Checks if the Operations Schedule, Operations Request and Segment Requirements already exist.
+
+Tight coupling between certain entities require all new data posted together, else if they exist, each entity is updated individually.
+
+This method also allows mid production updates to occur.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1uknxks" sourceRef="queryOperations" targetRef="TextAnnotation_111fl38" />
+    <bpmn:association id="Association_06hlx3r" sourceRef="TextAnnotation_111fl38" targetRef="operationsExist" />
+    <bpmn:association id="Association_0l02ujm" sourceRef="TextAnnotation_111fl38" targetRef="Gateway_08zo6tm" />
+    <bpmn:textAnnotation id="TextAnnotation_0mbnc74">
+      <bpmn:text>Data is added to BaaS via mutation.
+
+If an error occurs (eg timeout, incorrect/missing data) it is captured by the error boundry event which redirects the flow of the BPMN to post an error.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_02fnk98" sourceRef="addmaterialRequirements" targetRef="TextAnnotation_0mbnc74" />
+    <bpmn:association id="Association_11vqv4x" sourceRef="TextAnnotation_0mbnc74" targetRef="Event_1yxqw6e" />
+    <bpmn:association id="Association_0n53rvq" sourceRef="TextAnnotation_0mbnc74" targetRef="errorMutations" />
+  </bpmn:process>
+  <bpmn:message id="Message_083bf0h" name="import" />
+  <bpmn:error id="Error_1w8apqj" name="mutation_error" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="erp_order_import">
+      <bpmndi:BPMNShape id="Event_1jebot2_di" bpmnElement="START_MSG">
+        <dc:Bounds x="242" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="227" y="295" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0c255ab_di" bpmnElement="Gateway_0c255ab" isMarkerVisible="true">
+        <dc:Bounds x="1045" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1xv5e0d_di" bpmnElement="validate">
+        <dc:Bounds x="410" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1k77e2w_di" bpmnElement="missingMaterialsCheck">
+        <dc:Bounds x="870" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1qd6yhm_di" bpmnElement="errorMaterials">
+        <dc:Bounds x="1020" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0agowsr_di" bpmnElement="END_VALIDATION_ERROR">
+        <dc:Bounds x="562" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="543" y="525" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1q53r73_di" bpmnElement="addmaterialRequirements">
+        <dc:Bounds x="1620" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0hm7yqx_di" bpmnElement="queryMaterialDefinitionVersions">
+        <dc:Bounds x="700" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1nwxbm7_di" bpmnElement="Gateway_1nwxbm7" isMarkerVisible="true">
+        <dc:Bounds x="555" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0vw6sgi_di" bpmnElement="errorInput">
+        <dc:Bounds x="530" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_19i3emi" bpmnElement="data_mapping">
+        <dc:Bounds x="1180" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0equgsc_di" bpmnElement="upsertSegmentRequirements">
+        <dc:Bounds x="1930" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1tsb90g_di" bpmnElement="upsertOperationsRequests">
+        <dc:Bounds x="2200" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_037bdfd_di" bpmnElement="upsertOperationsSchedule">
+        <dc:Bounds x="2410" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1d9phf7_di" bpmnElement="END_MUTATION_ERROR">
+        <dc:Bounds x="2012" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1990" y="525" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_19laq1m_di" bpmnElement="END_SUCCESS">
+        <dc:Bounds x="2622" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2597" y="295" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ig4jjl_di" bpmnElement="errorMutations">
+        <dc:Bounds x="1980" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0iyx0tv_di" bpmnElement="END_MATERIAL_ERROR">
+        <dc:Bounds x="1052" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1029" y="525" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_08zo6tm_di" bpmnElement="Gateway_08zo6tm" isMarkerVisible="true">
+        <dc:Bounds x="1795" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0r1xo7x_di" bpmnElement="addOperationsSchReqSegReq">
+        <dc:Bounds x="2060" y="85" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1fhjir0_di" bpmnElement="queryOperations">
+        <dc:Bounds x="1340" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0pjw01p_di" bpmnElement="operationsExist">
+        <dc:Bounds x="1470" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1nycf50_di" bpmnElement="TextAnnotation_1nycf50">
+        <dc:Bounds x="100" y="60" width="320" height="87" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1fh7e0h_di" bpmnElement="TextAnnotation_1fh7e0h">
+        <dc:Bounds x="100" y="410" width="320" height="113" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0xtkpaw_di" bpmnElement="TextAnnotation_0xtkpaw">
+        <dc:Bounds x="700" y="400" width="270" height="98" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_15nqsqs_di" bpmnElement="TextAnnotation_15nqsqs">
+        <dc:Bounds x="1040" y="48" width="260" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_111fl38_di" bpmnElement="TextAnnotation_111fl38">
+        <dc:Bounds x="1360" y="48" width="328" height="142" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0mbnc74_di" bpmnElement="TextAnnotation_0mbnc74">
+        <dc:Bounds x="1650" y="453" width="360" height="84" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1fc46b5" bpmnElement="Event_0d65c6w">
+        <dc:Bounds x="2492" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_12qk2sg" bpmnElement="Event_0vgmzgv">
+        <dc:Bounds x="2282" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0x5rb8w" bpmnElement="Event_1fsmmsq">
+        <dc:Bounds x="2012" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0tvqysr_di" bpmnElement="Event_1yxqw6e">
+        <dc:Bounds x="1702" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0cl2f3j_di" bpmnElement="Flow_0cl2f3j">
+        <di:waypoint x="278" y="270" />
+        <di:waypoint x="410" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02qfe44_di" bpmnElement="Flow_02qfe44">
+        <di:waypoint x="510" y="270" />
+        <di:waypoint x="555" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_084x6vp_di" bpmnElement="Flow_084x6vp">
+        <di:waypoint x="970" y="270" />
+        <di:waypoint x="1045" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0886tv6_di" bpmnElement="Flow_0886tv6">
+        <di:waypoint x="1070" y="295" />
+        <di:waypoint x="1070" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1073" y="303" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gdq9up_di" bpmnElement="Flow_0gdq9up">
+        <di:waypoint x="800" y="270" />
+        <di:waypoint x="870" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ho6zbe_di" bpmnElement="Flow_1ho6zbe">
+        <di:waypoint x="605" y="270" />
+        <di:waypoint x="700" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="621" y="252" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0h0qtf7_di" bpmnElement="Flow_0h0qtf7">
+        <di:waypoint x="580" y="295" />
+        <di:waypoint x="580" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="584" y="315" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05bucos_di" bpmnElement="Flow_05bucos">
+        <di:waypoint x="580" y="420" />
+        <di:waypoint x="580" y="482" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_148qvd4_di" bpmnElement="Flow_148qvd4">
+        <di:waypoint x="1280" y="270" />
+        <di:waypoint x="1340" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0549ka3_di" bpmnElement="Flow_0549ka3">
+        <di:waypoint x="1720" y="270" />
+        <di:waypoint x="1795" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1j9xcvt_di" bpmnElement="Flow_1j9xcvt">
+        <di:waypoint x="2030" y="270" />
+        <di:waypoint x="2200" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0iws6mw_di" bpmnElement="Flow_0iws6mw">
+        <di:waypoint x="2300" y="270" />
+        <di:waypoint x="2410" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fk48wb_di" bpmnElement="Flow_0fk48wb">
+        <di:waypoint x="2030" y="420" />
+        <di:waypoint x="2030" y="482" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yd0fin_di" bpmnElement="Flow_1yd0fin">
+        <di:waypoint x="2510" y="270" />
+        <di:waypoint x="2622" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b2jtff_di" bpmnElement="Flow_1b2jtff">
+        <di:waypoint x="1070" y="420" />
+        <di:waypoint x="1070" y="482" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05bxn4d_di" bpmnElement="Flow_05bxn4d">
+        <di:waypoint x="2510" y="328" />
+        <di:waypoint x="2510" y="380" />
+        <di:waypoint x="2080" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_198q8e5_di" bpmnElement="Flow_198q8e5">
+        <di:waypoint x="2300" y="328" />
+        <di:waypoint x="2300" y="380" />
+        <di:waypoint x="2080" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gv1pas_di" bpmnElement="Flow_0gv1pas">
+        <di:waypoint x="2030" y="328" />
+        <di:waypoint x="2030" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hxtzj7_di" bpmnElement="Flow_1hxtzj7">
+        <di:waypoint x="1720" y="328" />
+        <di:waypoint x="1720" y="380" />
+        <di:waypoint x="1980" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0dxpg0g_di" bpmnElement="Flow_0dxpg0g">
+        <di:waypoint x="1845" y="270" />
+        <di:waypoint x="1930" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1878" y="252" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0p47m59_di" bpmnElement="Flow_0p47m59">
+        <di:waypoint x="1820" y="245" />
+        <di:waypoint x="1820" y="125" />
+        <di:waypoint x="2060" y="125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1822" y="182" width="26" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1k1n301_di" bpmnElement="Flow_1k1n301">
+        <di:waypoint x="2160" y="125" />
+        <di:waypoint x="2640" y="125" />
+        <di:waypoint x="2640" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06zrahp_di" bpmnElement="Flow_06zrahp">
+        <di:waypoint x="1440" y="270" />
+        <di:waypoint x="1470" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fnwqox_di" bpmnElement="Flow_1fnwqox">
+        <di:waypoint x="1570" y="270" />
+        <di:waypoint x="1620" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_065b08c_di" bpmnElement="Flow_065b08c">
+        <di:waypoint x="1095" y="270" />
+        <di:waypoint x="1180" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0e87ckg_di" bpmnElement="Association_0e87ckg">
+        <di:waypoint x="253" y="256" />
+        <di:waypoint x="198" y="147" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0ngegoa_di" bpmnElement="Association_0ngegoa">
+        <di:waypoint x="437" y="310" />
+        <di:waypoint x="379" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1o27e77_di" bpmnElement="Association_1o27e77">
+        <di:waypoint x="390" y="410" />
+        <di:waypoint x="566" y="281" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1yxqbik_di" bpmnElement="Association_1yxqbik">
+        <di:waypoint x="420" y="412" />
+        <di:waypoint x="530" y="383" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1hw7dqo_di" bpmnElement="Association_1hw7dqo">
+        <di:waypoint x="750" y="310" />
+        <di:waypoint x="750" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0l7rdv1_di" bpmnElement="Association_0l7rdv1">
+        <di:waypoint x="765" y="400" />
+        <di:waypoint x="870" y="299" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1gkh4bc_di" bpmnElement="Association_1gkh4bc">
+        <di:waypoint x="856" y="400" />
+        <di:waypoint x="1054" y="279" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1nb2heu_di" bpmnElement="Association_1nb2heu">
+        <di:waypoint x="922" y="400" />
+        <di:waypoint x="1020" y="364" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1o0la6b_di" bpmnElement="Association_1o0la6b">
+        <di:waypoint x="1202" y="230" />
+        <di:waypoint x="1111" y="103" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1uknxks_di" bpmnElement="Association_1uknxks">
+        <di:waypoint x="1394" y="230" />
+        <di:waypoint x="1397" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_06hlx3r_di" bpmnElement="Association_06hlx3r">
+        <di:waypoint x="1489" y="190" />
+        <di:waypoint x="1514" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0l02ujm_di" bpmnElement="Association_0l02ujm">
+        <di:waypoint x="1688" y="177" />
+        <di:waypoint x="1805" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_02fnk98_di" bpmnElement="Association_02fnk98">
+        <di:waypoint x="1676" y="310" />
+        <di:waypoint x="1698" y="453" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_11vqv4x_di" bpmnElement="Association_11vqv4x">
+        <di:waypoint x="1702" y="453" />
+        <di:waypoint x="1718" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0n53rvq_di" bpmnElement="Association_0n53rvq">
+        <di:waypoint x="1830" y="443" />
+        <di:waypoint x="1980" y="390" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
